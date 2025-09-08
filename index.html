@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Simatic Chatbot</title>
+<style>
+#chat-box {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 320px;
+  height: 500px;
+  background: #fff;
+  border: 1px solid #ccc;
+  display: none;
+  flex-direction: column;
+  font-family: Arial;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+#chat-header {
+  background: #0b74de;
+  color: #fff;
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+}
+#chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+#quick-questions {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+}
+.quick-btn {
+  background: #0b74de;
+  color: white;
+  border: none;
+  padding: 8px 10px;
+  margin: 3px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+}
+#chat-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #0b74de;
+  color: #fff;
+  text-align: center;
+  line-height: 50px;
+  font-size: 24px;
+  cursor: pointer;
+}
+.msg-user {
+  background: #eee;
+  padding: 5px;
+  margin: 5px;
+  border-radius: 5px;
+  text-align: right;
+  align-self: flex-end;
+  max-width: 80%;
+}
+.msg-bot {
+  background: #def;
+  padding: 5px;
+  margin: 5px;
+  border-radius: 5px;
+  text-align: left;
+  align-self: flex-start;
+  max-width: 80%;
+}
+#booking-form {
+  display: none;
+  padding: 10px;
+}
+#booking-form input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 5px;
+}
+</style>
+</head>
+<body>
+
+<div id="chat-btn">💬</div>
+
+<div id="chat-box">
+  <div id="chat-header">مساعد Simatic</div>
+  <div id="quick-questions">
+    <button class="quick-btn" data-reply="Simatic هي شركة رائدة في تقديم الحلول الذكية للقطاع الطبي والتجارة الإلكترونية.">
+      ما هي الخدمات التي تقدمها Simatic؟
+    </button>
+    <button class="quick-btn" data-reply="ساعات العمل: من الأحد إلى الخميس، 8 صباحاً حتى 5 مساءً.">
+      أوقات العمل
+    </button>
+    <button class="quick-btn" data-reply="للتواصل: info@simatic.com أو 123456789.">
+      طرق التواصل
+    </button>
+    <button class="quick-btn" data-reply="يرجى تعبئة النموذج التالي لحجز موعد أو طلب خدمة.">
+      حجز موعد / طلب خدمة
+    </button>
+  </div>
+  <div id="chat-body"></div>
+
+  <div id="booking-form">
+    <label>الاسم:</label><br>
+    <input type="text" id="name"><br>
+    <label>الخدمة المطلوبة:</label><br>
+    <input type="text" id="service"><br>
+    <label>التاريخ المطلوب:</label><br>
+    <input type="date" id="date"><br>
+    <button onclick="submitBooking()">إرسال الطلب</button>
+  </div>
+</div>
+
+<script>
+const chatBtn = document.getElementById('chat-btn');
+const chatBox = document.getElementById('chat-box');
+const chatBody = document.getElementById('chat-body');
+const bookingForm = document.getElementById('booking-form');
+
+chatBtn.onclick = () => {
+  chatBox.style.display = chatBox.style.display === 'flex' ? 'none' : 'flex';
+  chatBox.style.flexDirection = 'column';
+};
+
+function appendMsg(text, cls) {
+  const div = document.createElement('div');
+  div.className = cls;
+  div.innerText = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+const quickBtns = document.querySelectorAll('.quick-btn');
+quickBtns.forEach(btn => {
+  btn.onclick = () => {
+    const message = btn.innerText;
+    const reply = btn.dataset.reply;
+    appendMsg(message, 'msg-user');
+    appendMsg(reply, 'msg-bot');
+
+    if (message.includes('حجز موعد')) {
+      bookingForm.style.display = 'block';
+    } else {
+      bookingForm.style.display = 'none';
+    }
+  };
+});
+
+function submitBooking() {
+  const name = document.getElementById('name').value;
+  const service = document.getElementById('service').value;
+  const date = document.getElementById('date').value;
+
+  if (name && service && date) {
+    appendMsg(`تم إرسال طلبك بنجاح: ${service} بتاريخ ${date}. سنقوم بالتواصل معك قريباً.`, 'msg-bot');
+    bookingForm.style.display = 'none';
+    document.getElementById('name').value = '';
+    document.getElementById('service').value = '';
+    document.getElementById('date').value = '';
+  } else {
+    appendMsg('يرجى تعبئة جميع الحقول قبل الإرسال.', 'msg-bot');
+  }
+}
+</script>
+
+</body>
+</html>
